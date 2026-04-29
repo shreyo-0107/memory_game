@@ -15,6 +15,16 @@
             --success-color: #4caf50;
         }
 
+        /* Dark theme colors */
+        :root[data-theme="dark"] {
+            --primary-color: #90caf9;
+            --background-color: #121212;
+            --card-back: #1e88e5;
+            --card-front: #1e1e1e;
+            --text-color: #e0e0e0;
+            --success-color: #81c784;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -41,11 +51,38 @@
         .header {
             text-align: center;
             margin-bottom: 2rem;
+            position: relative;
         }
 
         .header h1 {
             font-size: 2.5rem;
             margin-bottom: 0.5rem;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
         }
 
         /* Game controls and statistics panel */
@@ -54,11 +91,12 @@
             justify-content: space-around;
             flex-wrap: wrap;
             gap: 1rem;
-            background: white;
+            background: var(--card-front);
             padding: 1rem;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             margin-bottom: 2rem;
+            color: var(--text-color);
         }
 
         .stat {
@@ -173,7 +211,8 @@
         }
 
         .modal-content {
-            background: white;
+            background: var(--card-front);
+            color: var(--text-color);
             padding: 2rem;
             border-radius: 8px;
             text-align: center;
@@ -190,7 +229,8 @@
         .scores-list {
             max-width: 600px;
             margin: 1rem auto;
-            background: white;
+            background: var(--card-front);
+            color: var(--text-color);
             padding: 1rem;
             border-radius: 8px;
         }
@@ -218,6 +258,7 @@
         <header class="header">
             <h1>Memory Game</h1>
             <p>Match all the pairs to win! Use keyboard or mouse to play.</p>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
         </header>
 
         <!-- Game statistics panel -->
@@ -263,6 +304,37 @@
     </div>
 
     <script>
+        // Theme management
+        const themeManager = {
+            init() {
+                const savedTheme = localStorage.getItem('memoryGameTheme') || 'light';
+                this.setTheme(savedTheme);
+                document.getElementById('themeToggle').addEventListener('click', () => this.toggle());
+            },
+            setTheme(theme) {
+                if (theme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    document.getElementById('themeToggle').textContent = '☀️';
+                    document.getElementById('themeToggle').setAttribute('aria-label', 'Toggle light mode');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    document.getElementById('themeToggle').textContent = '🌙';
+                    document.getElementById('themeToggle').setAttribute('aria-label', 'Toggle dark mode');
+                }
+                localStorage.setItem('memoryGameTheme', theme);
+            },
+            toggle() {
+                const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                this.setTheme(newTheme);
+            }
+        };
+
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            themeManager.init();
+        });
+
         // Game state management
         const gameState = {
             moves: 0,
